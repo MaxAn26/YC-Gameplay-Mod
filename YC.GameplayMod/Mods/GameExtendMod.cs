@@ -37,7 +37,7 @@ internal class GameExtendMod
         }
         catch (Exception ex)
         {
-            Core.LogError( ex );
+            ModLogger.LogError( ex );
         }
     }
 
@@ -62,7 +62,7 @@ internal class GameExtendMod
 
             if (assistSex.IsPlayer)
             {
-                Core.LogInfo("Player join to Threesome");
+                ModLogger.LogInfo("Player join to Threesome");
                 SexEncounter.print("Player join to Threesome");
                 if (casterSex.characterAttributes.combatAI.isAlly && !casterSex.characterAttributes.CheckForStatus("Charmed"))
                 {
@@ -88,7 +88,7 @@ internal class GameExtendMod
             }
             else if (assistSex.characterAttributes.combatAI.isAlly)
             {
-                Core.LogInfo("Ally join to Threesome");
+                ModLogger.LogInfo("Ally join to Threesome");
                 Zessentials.Instance.battleManager.console.ConsoleWrite("Ally join to Threesome");
                 if (targetSex.IsPlayer)
                 {
@@ -111,7 +111,7 @@ internal class GameExtendMod
             }
             else if (assistSex.characterAttributes.combatAI.isElite)
             {
-                Core.LogInfo("Elite enemy join to Threesome");
+                ModLogger.LogInfo("Elite enemy join to Threesome");
                 Zessentials.Instance.battleManager.console.ConsoleWrite("Elite enemy join to Threesome");
                 if (casterSex.IsPlayer || casterSex.characterAttributes.combatAI.isAlly)
                 {
@@ -128,7 +128,7 @@ internal class GameExtendMod
             }
             else
             {
-                Core.LogInfo("Enemy join to Threesome");
+                ModLogger.LogInfo("Enemy join to Threesome");
                 Zessentials.Instance.battleManager.console.ConsoleWrite("Enemy join to Threesome");
                 if (casterSex.IsPlayer || casterSex.characterAttributes.combatAI.isAlly)
                 {
@@ -192,7 +192,7 @@ internal class GameExtendMod
         }
         catch (Exception ex)
         {
-            Core.LogError( ex );
+            ModLogger.LogError( ex );
             return false;
         }
     }
@@ -263,12 +263,12 @@ internal class GameExtendMod
             companionWeight += Math.Max((int)(companion.currentPleasure / 10000f * 10), 1);
         }
 
-        Core.LogInfo($"BattleManagerAssistAlly weights: Player: {playerWeight}, Companion: {companionWeight}");
+        ModLogger.LogInfo($"BattleManagerAssistAlly weights: Player: {playerWeight}, Companion: {companionWeight}");
 
         if (companionWeight >= playerWeight)
         {
             combatAction.target = companion;
-            Core.LogInfo($"'{combatAction.caster.characterSex.characterName}': Assist to '{combatAction.target.characterSex.characterName}'");
+            ModLogger.LogInfo($"'{combatAction.caster.characterSex.characterName}': Assist to '{combatAction.target.characterSex.characterName}'");
             Zessentials.Instance.battleManager.console.ConsoleWrite($"{combatAction.caster.characterSex.characterName}: will assist to {combatAction.target.characterSex.characterName}");
         }
 
@@ -375,7 +375,7 @@ internal class GameExtendMod
             score += CalculateEffectivenessScore(action, characterAttributes, caps) * 0.3f;
             score += RandomUtils.Float(0f, 0.2f);
 
-            Core.LogInfo($"{characterAttributes.characterName}: score: {score}");
+            ModLogger.LogInfo($"{characterAttributes.characterName}: score: {score}");
             return score;
         }
 
@@ -627,7 +627,7 @@ internal class GameExtendMod
         {
             if (newTarget != action.target)
             {
-                Core.LogInfo($"Change CombatAction target from {action.target.characterName} to {newTarget.characterName}");
+                ModLogger.LogInfo($"Change CombatAction target from {action.target.characterName} to {newTarget.characterName}");
                 action.target = newTarget;
                 Zessentials.Instance.battleManager.console.ConsoleWrite($"{action.caster.characterName}: will attack {action.target.characterName}");
             }

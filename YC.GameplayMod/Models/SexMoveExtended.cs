@@ -90,7 +90,7 @@ internal class SexMoveExtended : IComparable<SexMoveExtended>
         SexTags |= sexMove.SexTags;
     }
 
-    internal static SexMoveExtended FromSexMove(SexMove sexMove)
+    internal static SexMoveExtended CreateFromSexMove(SexMove sexMove)
     {
         var sexMoveExtended = new SexMoveExtended
         {
@@ -110,51 +110,8 @@ internal class SexMoveExtended : IComparable<SexMoveExtended>
             sexMoveExtended.Type = 9;
         }
 
-        if (sexMove.TagDominant)
-        {
-            sexMoveExtended.SexTags |= SexTag.Dominant;
-        }
-
-        if (sexMove.TagGeneric)
-        {
-            sexMoveExtended.SexTags |= SexTag.Generic;
-        }
-
-        if (sexMove.TagRough)
-        {
-            sexMoveExtended.SexTags |= SexTag.Rough;
-        }
-
-        if (sexMove.TagSensual)
-        {
-            sexMoveExtended.SexTags |= SexTag.Sensual;
-        }
-
-        if (sexMove.TagService)
-        {
-            sexMoveExtended.SexTags |= SexTag.Service;
-        }
-
-        if (sexMove.TagSmothering)
-        {
-            sexMoveExtended.SexTags |= SexTag.Smothering;
-        }
-
-        if (sexMove.TagSpanking)
-        {
-            sexMoveExtended.SexTags |= SexTag.Spanking;
-        }
-
-        if (sexMove.TagUniversal)
-        {
-            sexMoveExtended.SexTags |= SexTag.Universal;
-        }
-
-        if (sexMove.TagWresting)
-        {
-            sexMoveExtended.SexTags |= SexTag.Wresting;
-        }
-
+        sexMoveExtended.SexTags = GetSexTag(sexMove);
+        
         if (sexMove.TagFemdom == sexMove.TagMaledom)
         {
             sexMoveExtended.Caster.Gender = CharacterGender.Any;
@@ -177,6 +134,73 @@ internal class SexMoveExtended : IComparable<SexMoveExtended>
         }
 
         return sexMoveExtended;
+    }
+
+    internal void UpdateFromSexMove(SexMove sexMove)
+    {
+        if (ID != sexMove.ID)
+        {
+            return;
+        }
+
+        Type = sexMove.Type;
+        Name = sexMove.Name;
+        Description = sexMove.Description;
+        IsCommand = sexMove.isCommand;
+        IsPerform = sexMove.isPerform;
+        SexTags = GetSexTag(sexMove);
+    }
+
+    private static SexTag GetSexTag(SexMove sexMove)
+    {
+        SexTag sexTags = SexTag.None;
+
+        if (sexMove.TagDominant)
+        {
+            sexTags |= SexTag.Dominant;
+        }
+
+        if (sexMove.TagGeneric)
+        {
+            sexTags |= SexTag.Generic;
+        }
+
+        if (sexMove.TagRough)
+        {
+            sexTags |= SexTag.Rough;
+        }
+
+        if (sexMove.TagSensual)
+        {
+            sexTags |= SexTag.Sensual;
+        }
+
+        if (sexMove.TagService)
+        {
+            sexTags |= SexTag.Service;
+        }
+
+        if (sexMove.TagSmothering)
+        {
+            sexTags |= SexTag.Smothering;
+        }
+
+        if (sexMove.TagSpanking)
+        {
+            sexTags |= SexTag.Spanking;
+        }
+
+        if (sexMove.TagUniversal)
+        {
+            sexTags |= SexTag.Universal;
+        }
+
+        if (sexMove.TagWresting)
+        {
+            sexTags |= SexTag.Wresting;
+        }
+
+        return sexTags;
     }
 
     internal class Character

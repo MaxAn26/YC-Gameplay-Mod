@@ -1,8 +1,8 @@
+using BaseMod.Core;
 using HarmonyLib;
 using Il2Cpp;
 using MelonLoader;
 using YC.GameplayMod.Enums;
-using YC.GameplayMod.Models;
 using YC.GameplayMod.Mods;
 
 namespace YC.GameplayMod.Patches;
@@ -29,7 +29,7 @@ internal class BattleManagerPatch
         }
     }
 
-    [HarmonyPostfix]
+    /*[HarmonyPostfix]
     [HarmonyWrapSafe]
     [HarmonyPatch(nameof(BattleManager.GetNewSexPosition))]
     static void BattleManagerGetNewSexPositionPostfix(CombatAction __0, ref int __result)
@@ -39,32 +39,24 @@ internal class BattleManagerPatch
         {
             __result = newSexId;
         }
-    }
+    }*/
 
     [HarmonyPostfix]
     [HarmonyWrapSafe]
     [HarmonyPatch(nameof(BattleManager.GetNewSexPositionCharmed))]
-    static void BattleManagerGetNewSexPositionCharmedPostfix(CombatAction __0, ref int __result)
+    static void BattleManagerGetNewSexPositionCharmedPostfix()
     {
-        Core.LogInfo("Request Charmed position");
-        int newSexId = SexChoiceRealismMod.GetSexId(__0.caster.characterSex, __0.target.characterSex, PositionActionMode.Command);
-        if (newSexId > 0)
-        {
-            __result = newSexId;
-        }
+        ModLogger.LogInfo("Request Charmed position");
+        SexChoiceRealismMod.RequirePosionMode(PositionActionMode.Command);
     }
 
     [HarmonyPostfix]
     [HarmonyWrapSafe]
     [HarmonyPatch(nameof(BattleManager.GetNewSexPositionSpanking))]
-    static void BattleManagerGetNewSexPositionSpankingPostfix(CombatAction __0, ref int __result)
+    static void BattleManagerGetNewSexPositionSpankingPostfix()
     {
-        Core.LogInfo("Request Spanking position");
-        int newSexId = SexChoiceRealismMod.GetSexId(__0.caster.characterSex, __0.target.characterSex, SexTag.Spanking);
-        if (newSexId > 0)
-        {
-            __result = newSexId;
-        }
+        ModLogger.LogInfo("Request Spanking position");
+        SexChoiceRealismMod.RequireSexTag(SexTag.Spanking);
     }
 
     [HarmonyPrefix]
@@ -95,7 +87,7 @@ internal class BattleManagerPatch
             GameExtendMod.BattleManagerExecuteAction(ref action);
         }
 
-        Core.LogInfo($"Execute Action: {action.actionName}, Caster: {action.caster.characterName}, Target: {action.target?.characterName}");
+        ModLogger.LogInfo($"Execute Action: {action.actionName}, Caster: {action.caster.characterName}, Target: {action.target?.characterName}");
 
         if (!__runOriginal)
         {

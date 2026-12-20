@@ -1,3 +1,5 @@
+using BaseMod.Core;
+using BaseMod.Core.Extensions;
 using HarmonyLib;
 using Il2Cpp;
 using YC.GameplayMod.Components;
@@ -21,7 +23,7 @@ internal class CharacterAttributesPatch
         }
         catch (Exception)
         {
-            Core.LogWarning($"{nameof(CharacterAttributesPatch)} not applied due exeption");
+            ModLogger.LogWarning($"{nameof(CharacterAttributesPatch)} not applied due exeption");
             return false;
         }
     }
@@ -34,7 +36,7 @@ internal class CharacterAttributesPatch
     {
         if (!string.IsNullOrWhiteSpace(__instance.characterSex.characterName))
         {
-            GameplayModComponent.RegisterClass(__instance);
+            __instance.AddModComponent<GameplayModComponent>();
         }
     }
 
@@ -42,4 +44,19 @@ internal class CharacterAttributesPatch
     [HarmonyWrapSafe]
     [HarmonyPatch(nameof(CharacterAttributes.Rest))]
     static void CharacterAttributesRestPostfix(CharacterAttributes __instance) => SexChoiceRealismMod.ResetSexCount(__instance);
+
+    [HarmonyPrefix]
+    [HarmonyWrapSafe]
+    [HarmonyPatch(nameof(CharacterAttributes.IncreasePleasure))]
+    static bool CharacterAttributesIncreasePleasurePrefix(CharacterAttributes __instance, bool __runOriginal, ref int ammount)
+    {
+        SexChoiceRealismMod.PleasureAmountUpdate(__instance, ref ammount);
+
+        if (!__runOriginal)
+        {
+            return false;
+        }
+
+        return true;
+    }
 }

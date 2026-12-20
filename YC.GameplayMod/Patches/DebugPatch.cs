@@ -1,3 +1,4 @@
+using BaseMod.Core;
 using HarmonyLib;
 using MelonLoader.Utils;
 using UnityEngine;
@@ -21,7 +22,7 @@ internal class DebugPatch
         }
         catch (Exception)
         {
-            Core.LogWarning($"{nameof(DebugPatch)} not applied due exeption");
+            ModLogger.LogWarning($"{nameof(DebugPatch)} not applied due exeption");
             return false;
         }
     }

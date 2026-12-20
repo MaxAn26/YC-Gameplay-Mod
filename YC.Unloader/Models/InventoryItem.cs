@@ -10,6 +10,7 @@ internal class InventoryItem
     public bool IsWeapon { get; set; }
     public string Name { get; set; }
     public string Description { get; set; }
+    public string ConsumableEffectAlternative { get; set; }
     public int Price { get; set; }
     public int Quality { get; set; }
 
@@ -23,6 +24,7 @@ internal class InventoryItem
         IsWeapon = false,
         Name = item.itemName,
         Description = item.itemDescription,
+        ConsumableEffectAlternative = item.consumableEffectAlternative,
         Price = item.itemPrice,
         Quality = item.itemQuality,
     };

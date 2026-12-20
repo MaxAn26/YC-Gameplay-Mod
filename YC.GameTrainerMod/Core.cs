@@ -1,10 +1,9 @@
-using System.Runtime.CompilerServices;
+using BaseMod.Core;
 using BaseMod.Core.Extensions;
 using Il2Cpp;
 using Il2CppInterop.Runtime;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using MelonLoader;
-using MelonLoader.Logging;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using YC.GameTrainerMod;
@@ -16,16 +15,55 @@ using YC.GameTrainerMod;
 namespace YC.GameTrainerMod;
 public class Core : MelonMod
 {
+    private bool CanRunTrainer => SceneManager.GetActiveScene().buildIndex >= 2 
+        && Zessentials.Instance is not null 
+        && Zessentials.Instance.battleManager is not null
+        && Zessentials.Instance.battleManager.isInBattle == false;
+
+    private bool _isPatched = false;
+
     public override void OnInitializeMelon()
     {
-        MelonEvents.OnUpdate.Subscribe(TrainerOnUpdate, 100);
-        MelonEvents.OnGUI.Subscribe(TrainerOnGUI, 100);
-
-        HarmonyInstance.PatchAll();
-
         base.OnInitializeMelon();
 
-        LogInfo($"Mod {ModInfo.MOD_GUID} is loaded!");
+        ModLogger.LogInfo($"Mod {ModInfo.MOD_GUID} is loaded!");
+    }
+
+    public override void OnSceneWasLoaded(int buildIndex, string sceneName)
+    {
+        if (!_isPatched && buildIndex >= 2)
+        {
+            HarmonyInstance.PatchAll();
+            _isPatched = true;
+            
+            ModLogger.LogDebug("Patch applied");
+        }
+
+        _guiAltVisible = false;
+        _guiCtrlVisible = false;
+        _guiShiftVisible = false;
+
+        base.OnSceneWasLoaded(buildIndex, sceneName);
+    }
+
+    public override void OnLateUpdate()
+    {
+        if (CanRunTrainer)
+        {
+            TrainerOnUpdate();
+        }
+
+        base.OnLateUpdate();
+    }
+
+    public override void OnGUI()
+    {
+        if (CanRunTrainer)
+        { 
+            TrainerOnGUI(); 
+        }
+
+        base.OnGUI();
     }
 
     private void WriteConsole(string message)
@@ -36,9 +74,42 @@ public class Core : MelonMod
 
     private void TrainerOnUpdate()
     {
-        if (SceneManager.GetActiveScene().buildIndex < 2 || Zessentials.Instance.battleManager.isInBattle)
+        if (!CanRunTrainer)
         {
             return;
+        }
+
+        if (Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt))
+        {
+            if (Input.GetKeyDown(KeyCode.F1))
+            {
+                _guiAltVisible = !_guiAltVisible;
+                _guiCtrlVisible = false;
+                _guiShiftVisible = false;
+            }
+
+            if (_guiAltVisible)
+            {
+                if (Input.GetKeyDown(KeyCode.Alpha1))
+                {
+                    OpenAllWeapons();
+                }
+
+                if (Input.GetKeyDown(KeyCode.Alpha2))
+                {
+                    OpenAllTrinkets();
+                }
+
+                if (Input.GetKeyDown(KeyCode.Alpha3))
+                {
+                    AddManuals();
+                }
+
+                if (Input.GetKeyDown(KeyCode.Alpha4))
+                {
+                    AddAllClothes();
+                }
+            }
         }
 
         if (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl))
@@ -46,6 +117,7 @@ public class Core : MelonMod
             if (Input.GetKeyDown(KeyCode.F1))
             {
                 _guiCtrlVisible = !_guiCtrlVisible;
+                _guiAltVisible = false;
                 _guiShiftVisible = false;
             }
 
@@ -68,27 +140,12 @@ public class Core : MelonMod
 
                 if (Input.GetKeyDown(KeyCode.Alpha4))
                 {
-                    OpenAllWeapons();
+                    AddScrollsAndStones();
                 }
 
                 if (Input.GetKeyDown(KeyCode.Alpha5))
                 {
-                    OpenAllTrinkets();
-                }
-
-                if (Input.GetKeyDown(KeyCode.Alpha6))
-                {
-                    AddScrollsAndStones();
-                }
-
-                if (Input.GetKeyDown(KeyCode.Alpha7))
-                {
                     AddTonics();
-                }
-
-                if (Input.GetKeyDown(KeyCode.Alpha0))
-                {
-                    AddManuals();
                 }
             }
         }
@@ -99,6 +156,7 @@ public class Core : MelonMod
             {
                 _guiShiftVisible = !_guiShiftVisible;
                 _guiCtrlVisible = false;
+                _guiAltVisible = false;
             }
 
             if (_guiShiftVisible)
@@ -118,18 +176,28 @@ public class Core : MelonMod
 
     private void TrainerOnGUI()
     {
-        if (SceneManager.GetActiveScene().buildIndex < 2 || Zessentials.Instance.battleManager.isInBattle)
+        if (!CanRunTrainer)
         {
             return;
         }
-        if (!_guiCtrlVisible && !_guiShiftVisible)
-        {
-            GUI.Label(new Rect(Screen.width - 260f, 10f, 200f, 20f), "Ctrl + F1: Show Trainer menu for Control key");
-            GUI.Label(new Rect(Screen.width - 260f, 30f, 200f, 20f), "Shift + F1: Show Trainer menu for Shift key");
-            return;
-        }
-
         float x = Screen.width - 260f;
+
+        if (!_guiAltVisible && !_guiCtrlVisible && !_guiShiftVisible)
+        {
+            GUI.Label(new Rect(x, 10f, 250f, 20f), "Alt + F1: Show Trainer menu for Alt key");
+            GUI.Label(new Rect(x, 30f, 250f, 20f), "Ctrl + F1: Show Trainer menu for Control key");
+            GUI.Label(new Rect(x, 50f, 250f, 20f), "Shift + F1: Show Trainer menu for Shift key");
+            return;
+        }
+        
+        if (_guiAltVisible)
+        {
+            GUI.Label(new Rect(x, 10f, 250f, 20f), "Alt + F1: Hide");
+            GUI.Label(new Rect(x, 30f, 250f, 20f), "Alt + 1: Open all weapons");
+            GUI.Label(new Rect(x, 50f, 250f, 20f), "Alt + 2: Open all trinkets");
+            GUI.Label(new Rect(x, 70f, 250f, 20f), "Alt + 3: Add all manuals");
+            GUI.Label(new Rect(x, 90f, 250f, 20f), "Alt + 4: Add all clothes");
+        }
 
         if (_guiCtrlVisible)
         {
@@ -137,11 +205,8 @@ public class Core : MelonMod
             GUI.Label(new Rect(x, 30f, 250f, 20f), "Ctrl + 1: Add 100.000 credits");
             GUI.Label(new Rect(x, 50f, 250f, 20f), "Ctrl + 2: Add 100 Combat talent points");
             GUI.Label(new Rect(x, 70f, 250f, 20f), "Ctrl + 3: Add 100 Ero talent points");
-            GUI.Label(new Rect(x, 90f, 250f, 20f), "Ctrl + 4: Open all weapons");
-            GUI.Label(new Rect(x, 110f, 250f, 20f), "Ctrl + 5: Open all trinkets");
-            GUI.Label(new Rect(x, 130f, 250f, 20f), "Ctrl + 6: Add all scrolls & stones (x100)");
-            GUI.Label(new Rect(x, 150f, 250f, 20f), "Ctrl + 7: Add all tonics (x100)");
-            GUI.Label(new Rect(x, 170f, 250f, 20f), "Ctrl + 0: Add all manuals");
+            GUI.Label(new Rect(x, 90f, 250f, 20f), "Ctrl + 6: Add all scrolls & stones (x100)");
+            GUI.Label(new Rect(x, 110f, 250f, 20f), "Ctrl + 7: Add all tonics (x100)");
         }
 
         if (_guiShiftVisible)
@@ -152,26 +217,8 @@ public class Core : MelonMod
         }
     }
 
-    #region Control mathods
-    private bool _guiCtrlVisible = false;
-
-    private void AddCredits()
-    {
-        CharacterDataa.Instance.credits += 100000;
-        WriteConsole("Add 100 000 credits");
-    }
-
-    private void AddCombatPoints()
-    {
-        CharacterDataa.Instance.statusDATA.freeCombatTalentPoints += 100;
-        WriteConsole( "Add 100 combat talent points" );
-    }
-
-    private void AddEroPoints()
-    {
-        CharacterDataa.Instance.statusDATA.freeEroTalentPoints += 100;
-        WriteConsole( "Add 100 ero talent points" );
-    }
+    #region Alt methods
+    private bool _guiAltVisible = false;
 
     private void OpenAllWeapons()
     {
@@ -204,7 +251,7 @@ public class Core : MelonMod
             {
                 if (!CharacterDataa.Instance.inventory.HasItem(newWeapon.itemName))
                 {
-                    LogInfo($"Add weapon: {newWeapon.itemName}");
+                    ModLogger.LogInfo($"Add weapon: {newWeapon.itemName}");
                     CharacterDataa.Instance.inventory.AddItem(newWeapon.itemName, newWeapon.itemType, 1, 4, newWeapon.itemPrice);
                 }
             }
@@ -213,7 +260,7 @@ public class Core : MelonMod
         }
         catch (Exception e)
         {
-            LogError(e);
+            ModLogger.LogError(e);
         }
     }
 
@@ -248,7 +295,7 @@ public class Core : MelonMod
             {
                 if (!CharacterDataa.Instance.inventory.HasItem(newTrinket.itemName))
                 {
-                    LogInfo($"Add trinket: {newTrinket.itemName}");
+                    ModLogger.LogInfo($"Add trinket: {newTrinket.itemName}");
                     CharacterDataa.Instance.inventory.AddItem(newTrinket.itemName, newTrinket.itemType, 1, 4, newTrinket.itemPrice);
                 }
             }
@@ -257,8 +304,120 @@ public class Core : MelonMod
         }
         catch (Exception e)
         {
-            LogError(e);
+            ModLogger.LogError(e);
         }
+    }
+
+    private void AddManuals()
+    {
+        try
+        {
+            CombatHolder combatHolder = Zessentials.Instance.gameObject.GetComponentWithCast<CombatHolder>();
+            if (combatHolder is null)
+            {
+                return;
+            }
+
+            List<CombatConsumable> consumables = [.. combatHolder.consumables];
+            consumables = [.. consumables.Where(c => c.itemType == 4).OrderBy(c => c.itemName)];
+
+            foreach (CombatConsumable consumable in consumables)
+            {
+                if (!consumable.itemName.Equals("Sex databook") && !IsKnownManual(consumable))
+                {
+                    ModLogger.LogInfo($"Add consumable: {consumable.itemName}");
+                    CharacterDataa.Instance.inventory.AddItem(consumable.itemName, consumable.itemType, 1, consumable.itemQuality, consumable.itemPrice);
+                }
+            }
+
+            WriteConsole("All manuals was added in your Inventory");
+        }
+        catch (Exception e)
+        {
+            ModLogger.LogError(e);
+        }
+
+        static bool IsKnownManual(CombatItem item)
+        {
+            CombatInventory inventory = CharacterDataa.Instance.inventory;
+            CharacterDataa.StatusDATA statusData = CharacterDataa.Instance.statusDATA;
+
+            if (string.IsNullOrWhiteSpace(item.itemName))
+            {
+                return false;
+            }
+
+            if (inventory.HasItem(item.itemName)
+                || statusData.unlockedStandingAbilities.Contains(item.itemName) 
+                || statusData.unlockedGrappledAbilities.Contains(item.itemName))
+            {
+                return true;
+            }
+
+            return false;
+        }
+    }
+
+    private void AddAllClothes()
+    {
+        try
+        {
+            var mainObj = GameObject.Find("MainScript");
+            if (mainObj is null || !mainObj.TryGetComponentWithCast(out CastleHub castleHub))
+            {
+                WriteConsole("This option available only in Zantlaha (Hub) area");
+                return;
+            }
+            Shop shop = castleHub.shop;
+
+            CharacterDataa.StatusDATA statusData = CharacterDataa.Instance.statusDATA;
+            int cnt = 0;
+            foreach (int item in shop.DefaultItems)
+            {
+                if (!statusData.UnlockedItems.Contains(item))
+                {
+                    statusData.UnlockedItems.Add(item);
+                    cnt++;
+                }
+            }
+            
+            foreach (int item in shop.ShopItems)
+            {
+                if (!statusData.UnlockedItems.Contains(item))
+                {
+                    shop.ItemID = item;
+                    shop.BuyClothing();
+                    cnt++;
+                }
+            }
+
+            WriteConsole($"Add {cnt} ids");
+        }
+        catch (Exception e) {
+            ModLogger.LogError(e);
+        }
+    }
+    #endregion
+
+    #region Control methods
+    private bool _guiCtrlVisible = false;
+
+    private void AddCredits()
+    {
+        CharacterDataa.Instance.credits += 100000;
+        WriteConsole("Add 100 000 credits");
+    }
+
+    private void AddCombatPoints()
+    {
+        CharacterDataa.Instance.statusDATA.freeCombatTalentPoints += 100;
+        WriteConsole( "Add 100 combat talent points" );
+    }
+
+    private void AddEroPoints()
+    {
+        CharacterDataa.Instance.statusDATA.freeEroTalentPoints += 100;
+        WriteConsole( "Add 100 ero talent points" );
     }
 
     private void AddScrollsAndStones()
@@ -276,7 +435,7 @@ public class Core : MelonMod
 
             foreach (CombatConsumable consumable in consumables)
             {
-                LogInfo($"Add consumable: {consumable.itemName} x100");
+                ModLogger.LogInfo($"Add consumable: {consumable.itemName} x100");
                 CharacterDataa.Instance.inventory.AddItem(consumable.itemName, consumable.itemType, 100, consumable.itemQuality, consumable.itemPrice);
             }
 
@@ -285,7 +444,7 @@ public class Core : MelonMod
             {
                 if (!questItem.itemName.Equals("Credits"))
                 {
-                    LogInfo($"Add consumable: {questItem.itemName} x100");
+                    ModLogger.LogInfo($"Add consumable: {questItem.itemName} x100");
                     CharacterDataa.Instance.inventory.AddItem(questItem.itemName, questItem.itemType, 100, questItem.itemQuality, questItem.itemPrice);
                 }
             }
@@ -294,7 +453,7 @@ public class Core : MelonMod
         }
         catch (Exception e)
         {
-            LogError(e);
+            ModLogger.LogError(e);
         }
     }
 
@@ -313,7 +472,7 @@ public class Core : MelonMod
 
             foreach (CombatConsumable consumable in consumables)
             {
-                LogInfo($"Add consumable: {consumable.itemName} x100");
+                ModLogger.LogInfo($"Add consumable: {consumable.itemName} x100");
                 CharacterDataa.Instance.inventory.AddItem(consumable.itemName, consumable.itemType, 100, consumable.itemQuality, consumable.itemPrice);
             }
 
@@ -321,70 +480,12 @@ public class Core : MelonMod
         }
         catch (Exception e)
         {
-            LogError(e);
+            ModLogger.LogError(e);
         }
     }
+    #endregion Control methods
 
-    private void AddManuals()
-    {
-        try
-        {
-            CombatHolder combatHolder = Zessentials.Instance.gameObject.GetComponentWithCast<CombatHolder>();
-            if (combatHolder is null)
-            {
-                return;
-            }
-
-            List<string> actionsList = [];
-            Il2CppReferenceArray<UnityEngine.Object> actionsObj = Resources.FindObjectsOfTypeAll(Il2CppType.From(typeof(CombatAction)));
-            foreach (UnityEngine.Object actionObj in actionsObj)
-            {
-                CombatAction action = actionObj.TryCast<CombatAction>();
-                if (action is not null)
-                {
-                    actionsList.Add(action.actionName);
-                }
-            }
-
-            List<CombatConsumable> consumables = [.. combatHolder.consumables];
-            consumables = [.. consumables.Where(c => c.itemType == 4 && actionsList.Contains(c.consumableEffectAlternative)).OrderBy(c => c.itemName)];
-
-            foreach (CombatConsumable consumable in consumables)
-            {
-                if (!consumable.itemName.Equals("Sex databook") && !CharacterDataa.Instance.inventory.HasItem(consumable.itemName) && !IsKnown(consumable.consumableEffectAlternative))
-                {
-                    LogInfo($"Add consumable: {consumable.itemName}");
-                    CharacterDataa.Instance.inventory.AddItem(consumable.itemName, consumable.itemType, 1, consumable.itemQuality, consumable.itemPrice);
-                }
-            }
-
-            WriteConsole("All manuals was added in your Inventory");
-        }
-        catch (Exception e)
-        {
-            LogError(e);
-        }
-
-        static bool IsKnown(string manualName)
-        {
-            CharacterDataa.StatusDATA statusData = CharacterDataa.Instance.statusDATA;
-
-            if (string.IsNullOrWhiteSpace(manualName))
-            {
-                return false;
-            }
-
-            if (statusData.unlockedStandingAbilities.Contains(manualName) || statusData.unlockedGrappledAbilities.Contains(manualName))
-            {
-                return true;
-            }
-
-            return false;
-        }
-    }
-    #endregion Control mathods
-
-    #region Shift mathods
+    #region Shift methods
     private bool _guiShiftVisible = false;
 
     private void UpLevelToMax()
@@ -411,7 +512,7 @@ public class Core : MelonMod
         }
         catch (Exception e)
         {
-            LogError(e);
+            ModLogger.LogError(e);
         }
     }
 
@@ -421,17 +522,5 @@ public class Core : MelonMod
         IsGodMode = !IsGodMode;
         WriteConsole($"God Mode: {(IsGodMode ? "Activated" : "Deactivated")}");
     }
-    #endregion Shift mathods
-
-    public static void LogTrace(string message, [CallerMemberName] string methodName = null) => MelonLogger.Msg(ColorARGB.DarkGray, Combine(message, methodName));
-
-    public static void LogDebug(string message, [CallerMemberName] string methodName = null) => MelonLogger.Msg(ColorARGB.Cyan, Combine(message, methodName));
-
-    public static void LogInfo(string message, [CallerMemberName] string methodName = null) => MelonLogger.Msg(ColorARGB.White, Combine(message, methodName));
-    public static void LogSuccess(string message, [CallerMemberName] string methodName = null) => MelonLogger.Msg(ColorARGB.Green, Combine(message, methodName));
-    public static void LogWarning(string message, [CallerMemberName] string methodName = null) => MelonLogger.Warning(Combine(message, methodName));
-    public static void LogError(Exception excepion, [CallerMemberName] string methodName = null) => LogError(excepion.Message, excepion, methodName);
-    public static void LogError(string message, Exception excepion, [CallerMemberName] string methodName = null) => MelonLogger.Error(Combine(message, methodName), excepion);
-
-    private static string Combine(string message, string methodName) => !string.IsNullOrWhiteSpace(methodName) ? $"{methodName}:> {message}" : message;
+    #endregion Shift methods
 }

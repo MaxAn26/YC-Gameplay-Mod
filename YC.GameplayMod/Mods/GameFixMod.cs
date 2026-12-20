@@ -22,7 +22,7 @@ internal class GameFixMod
         }
         catch (Exception ex)
         {
-            Core.LogError(ex);
+            ModLogger.LogError(ex);
         }
     }
 
@@ -46,7 +46,7 @@ internal class GameFixMod
                 sexEncounter.SexIsLickingTarget = false;
                 sexEncounter.SexIsOralTarget = false;
 
-                Core.LogInfo($"Fix position ID {sexEncounter.SexID}");
+                ModLogger.LogInfo($"Fix position ID {sexEncounter.SexID}");
 
                 if (sexEncounter.TargetSex.IsMale || sexEncounter.TargetSex.IsFuta)
                 {

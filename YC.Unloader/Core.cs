@@ -1,6 +1,5 @@
-using System.Runtime.CompilerServices;
+using BaseMod.Core;
 using MelonLoader;
-using MelonLoader.Logging;
 using MelonLoader.Utils;
 using YC.Unloader;
 using YC.Unloader.Services;
@@ -20,7 +19,7 @@ public class Core : MelonMod
         // Core startup logic
         PluginResources = Path.Combine(MelonEnvironment.UserDataDirectory, ModInfo.MOD_GUID, "Resources");
 
-        LogInfo($"Mod {ModInfo.MOD_GUID} is loaded!");
+        ModLogger.LogInfo($"Mod {ModInfo.MOD_GUID} is loaded!");
     }
 
     public override void OnSceneWasLoaded(int buildIndex, string sceneName)
@@ -38,16 +37,4 @@ public class Core : MelonMod
 
         base.OnSceneWasLoaded(buildIndex, sceneName);
     }
-
-    public static void LogTrace(string message, [CallerMemberName] string methodName = null) => MelonLogger.Msg(ColorARGB.DarkGray, Combine(message, methodName));
-
-    public static void LogDebug(string message, [CallerMemberName] string methodName = null) => MelonLogger.Msg(ColorARGB.Cyan, Combine(message, methodName));
-
-    public static void LogInfo(string message, [CallerMemberName] string methodName = null) => MelonLogger.Msg(ColorARGB.White, Combine(message, methodName));
-    public static void LogSuccess(string message, [CallerMemberName] string methodName = null) => MelonLogger.Msg(ColorARGB.Green, Combine(message, methodName));
-    public static void LogWarning(string message, [CallerMemberName] string methodName = null) => MelonLogger.Warning(Combine(message, methodName));
-    public static void LogError(Exception excepion, [CallerMemberName] string methodName = null) => LogError(excepion.Message, excepion, methodName);
-    public static void LogError(string message, Exception excepion, [CallerMemberName] string methodName = null) => MelonLogger.Error(Combine(message, methodName), excepion);
-
-    private static string Combine(string message, string methodName) => !string.IsNullOrWhiteSpace(methodName) ? $"{methodName}:> {message}" : message;
 }

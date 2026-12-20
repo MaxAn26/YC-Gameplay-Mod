@@ -1,3 +1,5 @@
+using BaseMod.Core;
+using BaseMod.Core.Extensions;
 using HarmonyLib;
 using Il2Cpp;
 using YC.GameplayMod.Components;
@@ -21,7 +23,7 @@ internal class CharacterSexPatch
         }
         catch (Exception)
         {
-            Core.LogWarning($"{nameof(CharacterSexPatch)} not applied due exeption");
+            ModLogger.LogWarning($"{nameof(CharacterSexPatch)} not applied due exeption");
             return false;
         }
     }
@@ -33,7 +35,7 @@ internal class CharacterSexPatch
     {
         if (!string.IsNullOrWhiteSpace(__instance.characterName))
         {
-            GameplayModComponent.RegisterClass(__instance);
+            __instance.AddModComponent<GameplayModComponent>();
         }
     }
 
@@ -41,4 +43,24 @@ internal class CharacterSexPatch
     [HarmonyWrapSafe]
     [HarmonyPatch(nameof(CharacterSex.SetDick))]
     static void CharacterSexSetDickPostfix(CharacterSex __instance, bool dickVisibility) => DickStraponVisibilityMod.SetDick(__instance, dickVisibility);
+
+    [HarmonyPrefix]
+    [HarmonyWrapSafe]
+    [HarmonyPatch(nameof(CharacterSex.NPCSetup))]
+    static bool CharacterSexNPCSetupPrefix(CharacterSex __instance, bool __runOriginal)
+    {
+        if (__instance.characterAttributes is not null && !string.IsNullOrWhiteSpace(__instance.characterName))
+        {
+            ModLogger.LogDebug($"Customize character: {__instance.characterName}");
+            CharacterBodyRandomizerMod.Randomize(__instance);
+            CharacterBodyRandomizerMod.SetFutaState(__instance);
+        }
+
+        if (!__runOriginal)
+        {
+            return false;
+        }
+
+        return true;
+    }
 }

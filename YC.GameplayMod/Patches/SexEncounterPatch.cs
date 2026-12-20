@@ -1,3 +1,4 @@
+using BaseMod.Core;
 using HarmonyLib;
 using Il2Cpp;
 using YC.GameplayMod.Mods;
@@ -20,7 +21,7 @@ internal class SexEncounterPatch
         }
         catch (Exception)
         {
-            Core.LogWarning($"{nameof(SexEncounterPatch)} not applied due exeption");
+            ModLogger.LogWarning($"{nameof(SexEncounterPatch)} not applied due exeption");
             return false;
         }
     }
@@ -81,10 +82,48 @@ internal class SexEncounterPatch
         return true;
     }
 
+    [HarmonyPrefix]
+    [HarmonyWrapSafe]
+    [HarmonyPatch(nameof(SexEncounter.SetSexAnimation))]
+    static bool SexEncounterSetSexAnimationPrefix(SexEncounter __instance, bool __runOriginal)
+    {
+        int sexId = SexChoiceRealismMod.GetSexId(__instance);
+        if (sexId != __instance.SexID)
+        {
+            __instance.SexID = sexId;
+        }
+
+        if (!__runOriginal)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
     [HarmonyPostfix]
     [HarmonyWrapSafe]
     [HarmonyPatch(nameof(SexEncounter.SetSexAnimation))]
     static void SexEncounterSetSexAnimationPostfix(SexEncounter __instance) => RandomReverseMod.Apply(__instance);
+
+    [HarmonyPrefix]
+    [HarmonyWrapSafe]
+    [HarmonyPatch(nameof(SexEncounter.SetThreesomeAnimation))]
+    static bool SexEncounterSetThreesomeAnimationPrefix(SexEncounter __instance, bool __runOriginal)
+    {
+        int sexId = SexChoiceRealismMod.GetSexId(__instance);
+        if (sexId != __instance.SexID)
+        {
+            __instance.SexID = sexId;
+        }
+
+        if (!__runOriginal)
+        {
+            return false;
+        }
+
+        return true;
+    }
 
     [HarmonyPostfix]
     [HarmonyWrapSafe]

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using BaseMod.Core.Utils;
 
 namespace BaseMod.Core.Extensions;
@@ -45,5 +46,20 @@ public static class CollectionExtensions
         }
 
         return [.. mainList.Intersect(outList)];
+    }
+
+    public static void AddIfNotNull<T>(this IList<T> collection, T value)
+    {
+        if (value is not null)
+        {
+            collection.Add(value);
+        }
+    }
+
+    public static bool TryGetItem<T>(this IList<T> collection, Func<T, bool> predicate, [NotNullWhen(true)] out T item)
+    {
+        item = collection.FirstOrDefault(predicate, default);
+
+        return item is not null;
     }
 }

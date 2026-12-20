@@ -1,6 +1,8 @@
 using MelonLoader;
 using MelonLoader.Preferences;
 using MelonLoader.Utils;
+using Tomlet;
+using Tomlet.Models;
 
 namespace BaseMod.Core;
 public class PluginConfig(string filename)
@@ -12,7 +14,7 @@ public class PluginConfig(string filename)
         if (!_categories.TryGetValue(categoryName, out MelonPreferences_Category category))
         {
             category = MelonPreferences.CreateCategory(categoryName);
-            category.SetFilePath(Path.Combine(MelonEnvironment.UserDataDirectory, filename));
+            category.SetFilePath(Path.Combine(MelonEnvironment.UserDataDirectory, filename), false);
             category.LoadFromFile();
             _categories.Add(categoryName, category);
         }
@@ -36,11 +38,22 @@ public class PluginConfig(string filename)
     public abstract class AcceptableValue : ValueValidator
     {
         public abstract string AdditionalMessage { get; }
+
+        public static string ToTomlString<T>(T value)
+        {
+            if (value is null)
+            {
+                return "null";
+            }
+
+            TomlValue tomlValue = TomletMain.ValueFrom(value);
+            return tomlValue.SerializedValue;
+        }
     }
 
     public class AcceptableValueList<T>(IList<T> values) : AcceptableValue
     {
-        public override string AdditionalMessage => $"Acceptable Values {string.Join(", ", values)}";
+        public override string AdditionalMessage => $"Acceptable Values {string.Join(", ", values.Select(ToTomlString))}";
 
         public override object EnsureValid(object value)
         {

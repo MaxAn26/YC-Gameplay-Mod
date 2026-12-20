@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using BaseMod.Core.Interfaces;
 using Il2CppInterop.Runtime;
 using Il2CppInterop.Runtime.InteropTypes;
 using UnityEngine;
@@ -33,17 +34,24 @@ public static class UnityExtensions
         return result is not null;
     }
 
-    public static void AddComponentWithAction<T>(this GameObject gameObject, Action<T> action)
-        where T : Il2CppObjectBase
+    public static void AddModComponent<T>(this MonoBehaviour monoBehaviour)
+        where T : MonoBehaviour, IInitializeComponent
     {
-        if (!gameObject.TryGetComponentWithCast(out T component))
+        if (!monoBehaviour.gameObject.TryGetComponentWithCast(out T component))
         {
-            component = gameObject.AddComponent(Il2CppType.From(typeof(T))).TryCast<T>();
+            component = monoBehaviour.gameObject.AddComponent(Il2CppType.From(typeof(T))).TryCast<T>();
         }
 
-        if (component is not null)
+        component?.Initialize();
+    }
+
+    public static void RemoveModComponent<T>(this MonoBehaviour monoBehaviour)
+        where T : MonoBehaviour
+    {
+        T component = monoBehaviour?.gameObject.GetComponent<T>();
+        if (component != null)
         {
-            action?.Invoke(component);
+            UnityEngine.Object.Destroy(component);
         }
     }
 }

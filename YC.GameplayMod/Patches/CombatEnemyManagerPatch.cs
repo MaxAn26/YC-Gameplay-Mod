@@ -1,7 +1,6 @@
-using BaseMod.Core.Extensions;
+using BaseMod.Core;
 using HarmonyLib;
 using Il2Cpp;
-using UnityEngine;
 using YC.GameplayMod.Mods;
 
 namespace YC.GameplayMod.Patches;
@@ -22,17 +21,17 @@ public class CombatEnemyManagerPatch
         }
         catch (Exception)
         {
-            Core.LogWarning($"{nameof(CombatEnemyManagerPatch)} not applied due exeption");
+            ModLogger.LogWarning($"{nameof(CombatEnemyManagerPatch)} not applied due exeption");
             return false;
         }
     }
 
-    [HarmonyPrefix]
+    /*[HarmonyPrefix]
     [HarmonyWrapSafe]
     [HarmonyPatch(nameof(CombatEnemyManager.RequestCharacterByName))]
     static bool CombatEnemyManagerRequestCharacterByNamePrefix(bool __runOriginal, string characterName)
     {
-        Core.LogInfo($"Request character: {characterName}");
+        ModLogger.LogInfo($"Request character: {characterName}");
 
         if (!__runOriginal)
         {
@@ -54,10 +53,10 @@ public class CombatEnemyManagerPatch
 
         if (__result.TryGetComponentWithCast(out CharacterSex characterSex) && !string.IsNullOrWhiteSpace(characterSex.characterName))
         {
-            Core.LogDebug($"Customize character: {characterSex.characterName}");
+            ModLogger.LogDebug($"Customize character: {characterSex.characterName}");
             CharacterBodyRandomizerMod.Randomize(__instance, characterSex);
             characterSex.NPCSetup(characterSex.IsMale, characterSex.characterName, characterSex.characterAttributes.combatAI.isAlly);
             CharacterBodyRandomizerMod.SetFutaState(characterSex);
         }
-    }
+    }*/
 }

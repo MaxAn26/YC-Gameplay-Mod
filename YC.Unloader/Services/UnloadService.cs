@@ -1,3 +1,4 @@
+using BaseMod.Core;
 using BaseMod.Core.Extensions;
 using BaseMod.Core.Utils;
 using Il2Cpp;
@@ -18,7 +19,7 @@ internal static class UnloadService
             }
 
             List<ClothesItem> clothingList = [];
-            Core.LogInfo("Try find clothes in Resources");
+            ModLogger.LogInfo("Try find clothes in Resources");
             Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<UnityEngine.Object> clothesObj = Resources.FindObjectsOfTypeAll(Il2CppType.From(typeof(Clothing)));
             foreach (UnityEngine.Object clothingObj in clothesObj)
             {
@@ -36,21 +37,21 @@ internal static class UnloadService
             }
 
             clothingList.Sort();
-            Core.LogInfo($"Prepared {clothingList.Count}/{clothesObj.Count} clothes items");
+            ModLogger.LogInfo($"Prepared {clothingList.Count}/{clothesObj.Count} clothes items");
             if (JsonUtils.TrySerialize(Core.PluginResources, "Clothing.json", clothingList, false))
             {
-                Core.LogSuccess($"Clothing.json was created in {Core.PluginResources}");
+                ModLogger.LogSuccess($"Clothing.json was created in {Core.PluginResources}");
                 File.WriteAllText($"{Core.PluginResources}/Female_ClothingIds.txt", string.Join(", ", clothingList.Where(c => !c.ForMale).OrderBy(c => c.ID).Select(c => c.ID)));
                 File.WriteAllText($"{Core.PluginResources}/Male_ClothingIds.txt", string.Join(", ", clothingList.Where(c => c.ForMale).OrderBy(c => c.ID).Select(c => c.ID)));
             }
             else
             {
-                Core.LogInfo("Clothing.json was NOT created");
+                ModLogger.LogInfo("Clothing.json was NOT created");
             }
         }
         catch (Exception ex)
         {
-            Core.LogError( ex );
+            ModLogger.LogError( ex );
         }
     }
 
@@ -64,7 +65,7 @@ internal static class UnloadService
             }
 
             List<CombatBuffItem> buffList = [];
-            Core.LogInfo("Try find CombatBuff in Resources");
+            ModLogger.LogInfo("Try find CombatBuff in Resources");
             Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<UnityEngine.Object> buffsObj = Resources.FindObjectsOfTypeAll(Il2CppType.From(typeof(CombatBuff)));
             foreach (UnityEngine.Object buffObj in buffsObj)
             {
@@ -81,19 +82,19 @@ internal static class UnloadService
                 return;
             }
 
-            Core.LogInfo($"Prepared {buffList.Count}/{buffsObj.Count} CombatBuff items");
+            ModLogger.LogInfo($"Prepared {buffList.Count}/{buffsObj.Count} CombatBuff items");
             if (JsonUtils.TrySerialize(Core.PluginResources, "CombatBuffs.json", buffList, false))
             {
-                Core.LogSuccess($"CombatBuffs.json was created in {Core.PluginResources}");
+                ModLogger.LogSuccess($"CombatBuffs.json was created in {Core.PluginResources}");
             }
             else
             {
-                Core.LogInfo("CombatBuffs.json was NOT created");
+                ModLogger.LogInfo("CombatBuffs.json was NOT created");
             }
         }
         catch (Exception ex)
         {
-            Core.LogError( ex );
+            ModLogger.LogError( ex );
         }
     }
 
@@ -107,7 +108,7 @@ internal static class UnloadService
             }
 
             List<CombatTalentItem> talentsList = [];
-            Core.LogInfo("Try find CombatTalents in Resources");
+            ModLogger.LogInfo("Try find CombatTalents in Resources");
             Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<UnityEngine.Object> talentsObj = Resources.FindObjectsOfTypeAll(Il2CppType.From(typeof(CombatTalent)));
             foreach (UnityEngine.Object talentObj in talentsObj)
             {
@@ -124,19 +125,19 @@ internal static class UnloadService
                 return;
             }
 
-            Core.LogInfo($"Prepared {talentsList.Count}/{talentsObj.Count} CombatTalents items");
+            ModLogger.LogInfo($"Prepared {talentsList.Count}/{talentsObj.Count} CombatTalents items");
             if (JsonUtils.TrySerialize(Core.PluginResources, "CombatTalents.json", talentsList, false))
             {
-                Core.LogSuccess($"CombatTalents.json was created in {Core.PluginResources}");
+                ModLogger.LogSuccess($"CombatTalents.json was created in {Core.PluginResources}");
             }
             else
             {
-                Core.LogInfo("CombatTalents.json was NOT created");
+                ModLogger.LogInfo("CombatTalents.json was NOT created");
             }
         }
         catch (Exception ex)
         {
-            Core.LogError( ex );
+            ModLogger.LogError( ex );
         }
     }
 
@@ -150,7 +151,7 @@ internal static class UnloadService
             }
 
             List<CombatActionItem> actionsList = [];
-            Core.LogInfo("Try find CombatAction in Resources");
+            ModLogger.LogInfo("Try find CombatAction in Resources");
             Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<UnityEngine.Object> actionsObj = Resources.FindObjectsOfTypeAll(Il2CppType.From(typeof(CombatAction)));
             foreach (UnityEngine.Object actionObj in actionsObj)
             {
@@ -167,19 +168,19 @@ internal static class UnloadService
                 return;
             }
 
-            Core.LogInfo($"Prepared {actionsList.Count}/{actionsObj.Count} CombatAction items");
+            ModLogger.LogInfo($"Prepared {actionsList.Count}/{actionsObj.Count} CombatAction items");
             if (JsonUtils.TrySerialize(Core.PluginResources, "CombatActions.json", actionsList, false))
             {
-                Core.LogSuccess($"CombatActions.json was created in {Core.PluginResources}");
+                ModLogger.LogSuccess($"CombatActions.json was created in {Core.PluginResources}");
             }
             else
             {
-                Core.LogInfo("CombatActions.json was NOT created");
+                ModLogger.LogInfo("CombatActions.json was NOT created");
             }
         }
         catch (Exception ex)
         {
-            Core.LogError( ex );
+            ModLogger.LogError( ex );
         }
     }
 
@@ -193,7 +194,7 @@ internal static class UnloadService
             }
 
             List<CombatEnemyPassiveItem> passivesList = [];
-            Core.LogInfo("Try find CombatEnemyPassive in Resources");
+            ModLogger.LogInfo("Try find CombatEnemyPassive in Resources");
             Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<UnityEngine.Object> passivesObj = Resources.FindObjectsOfTypeAll(Il2CppType.From(typeof(CombatEnemyPassive)));
             foreach (UnityEngine.Object passiveObj in passivesObj)
             {
@@ -210,19 +211,19 @@ internal static class UnloadService
                 return;
             }
 
-            Core.LogInfo($"Prepared {passivesList.Count}/{passivesObj.Count} CombatEnemyPassive items");
+            ModLogger.LogInfo($"Prepared {passivesList.Count}/{passivesObj.Count} CombatEnemyPassive items");
             if (JsonUtils.TrySerialize(Core.PluginResources, "CombatEnemyPassive.json", passivesList, false))
             {
-                Core.LogSuccess($"CombatEnemyPassive.json was created in {Core.PluginResources}");
+                ModLogger.LogSuccess($"CombatEnemyPassive.json was created in {Core.PluginResources}");
             }
             else
             {
-                Core.LogInfo("CombatEnemyPassive.json was NOT created");
+                ModLogger.LogInfo("CombatEnemyPassive.json was NOT created");
             }
         }
         catch (Exception ex)
         {
-            Core.LogError( ex );
+            ModLogger.LogError( ex );
         }
     }
 
@@ -237,7 +238,7 @@ internal static class UnloadService
                 if (!File.Exists(Path.Combine(Core.PluginResources, "CombatConsumables.json")))
                 {
                     items.Clear();
-                    Core.LogInfo("Get CombatConsumables from CombatHolder");
+                    ModLogger.LogInfo("Get CombatConsumables from CombatHolder");
                     foreach (CombatConsumable consumableItem in holder.consumables)
                     {
                         items.Add(Models.InventoryItem.FromCombatConsumable(consumableItem));
@@ -247,11 +248,11 @@ internal static class UnloadService
                     {
                         if (JsonUtils.TrySerialize(Core.PluginResources, "CombatConsumables.json", items.OrderBy(i => i.Type).ThenBy(i => i.Name), false))
                         {
-                            Core.LogSuccess($"CombatConsumables.json was created in {Core.PluginResources}");
+                            ModLogger.LogSuccess($"CombatConsumables.json was created in {Core.PluginResources}");
                         }
                         else
                         {
-                            Core.LogInfo("CombatConsumables.json was NOT created");
+                            ModLogger.LogInfo("CombatConsumables.json was NOT created");
                         }
                     }
                 }
@@ -259,7 +260,7 @@ internal static class UnloadService
                 if (!File.Exists(Path.Combine(Core.PluginResources, "CombatTrinkets.json")))
                 {
                     items.Clear();
-                    Core.LogInfo("Get CombatTrinkets from CombatHolder");
+                    ModLogger.LogInfo("Get CombatTrinkets from CombatHolder");
                     foreach (CombatTrinket trinketItem in holder.trinkets)
                     {
                         items.Add(Models.InventoryItem.FromCombatTrinket(trinketItem));
@@ -269,11 +270,11 @@ internal static class UnloadService
                     {
                         if (JsonUtils.TrySerialize(Core.PluginResources, "CombatTrinkets.json", items.OrderBy(i => i.Type).ThenBy(i => i.Name), false))
                         {
-                            Core.LogSuccess($"CombatTrinkets.json was created in {Core.PluginResources}");
+                            ModLogger.LogSuccess($"CombatTrinkets.json was created in {Core.PluginResources}");
                         }
                         else
                         {
-                            Core.LogInfo("CombatTrinkets.json was NOT created");
+                            ModLogger.LogInfo("CombatTrinkets.json was NOT created");
                         }
                     }
                 }
@@ -281,7 +282,7 @@ internal static class UnloadService
                 if (!File.Exists(Path.Combine(Core.PluginResources, "CombatWeapons.json")))
                 {
                     items.Clear();
-                    Core.LogInfo("Get CombatWeapons from CombatHolder");
+                    ModLogger.LogInfo("Get CombatWeapons from CombatHolder");
                     foreach (CombatWeapon weaponItem in holder.weapons)
                     {
                         items.Add(Models.InventoryItem.FromCombatWeapon(weaponItem));
@@ -291,11 +292,11 @@ internal static class UnloadService
                     {
                         if (JsonUtils.TrySerialize(Core.PluginResources, "CombatWeapons.json", items.OrderBy(i => i.Type).ThenBy(i => i.Name), false))
                         {
-                            Core.LogSuccess($"CombatWeapons.json was created in {Core.PluginResources}");
+                            ModLogger.LogSuccess($"CombatWeapons.json was created in {Core.PluginResources}");
                         }
                         else
                         {
-                            Core.LogInfo("CombatWeapons.json was NOT created");
+                            ModLogger.LogInfo("CombatWeapons.json was NOT created");
                         }
                     }
                 }
@@ -303,7 +304,7 @@ internal static class UnloadService
                 if (!File.Exists(Path.Combine(Core.PluginResources, "QuestItems.json")))
                 {
                     items.Clear();
-                    Core.LogInfo("Get QuestItems from CombatHolder");
+                    ModLogger.LogInfo("Get QuestItems from CombatHolder");
                     foreach (CombatItem questItem in holder.questItems)
                     {
                         items.Add(Models.InventoryItem.FromCombatItem(questItem));
@@ -313,11 +314,11 @@ internal static class UnloadService
                     {
                         if (JsonUtils.TrySerialize(Core.PluginResources, "QuestItems.json", items.OrderBy(i => i.Type).ThenBy(i => i.Name), false))
                         {
-                            Core.LogSuccess($"QuestItems.json was created in {Core.PluginResources}");
+                            ModLogger.LogSuccess($"QuestItems.json was created in {Core.PluginResources}");
                         }
                         else
                         {
-                            Core.LogInfo("QuestItems.json was NOT created");
+                            ModLogger.LogInfo("QuestItems.json was NOT created");
                         }
                     }
                 }
@@ -325,7 +326,7 @@ internal static class UnloadService
         }
         catch (Exception ex)
         {
-            Core.LogError(ex);
+            ModLogger.LogError(ex);
         }
     }
 
@@ -353,16 +354,16 @@ internal static class UnloadService
 
             if (JsonUtils.TrySerialize(Core.PluginResources, "ColorsList.json", colors, false))
             {
-                Core.LogSuccess($"ColorsList.json was created in {Core.PluginResources}");
+                ModLogger.LogSuccess($"ColorsList.json was created in {Core.PluginResources}");
             }
             else
             {
-                Core.LogInfo("ColorsList.json was NOT created");
+                ModLogger.LogInfo("ColorsList.json was NOT created");
             }
         }
         catch (Exception ex)
         {
-            Core.LogError(ex);
+            ModLogger.LogError(ex);
         }
     }
 }

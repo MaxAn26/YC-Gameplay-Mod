@@ -41,7 +41,7 @@ internal class RandomReverseMod
         }
         catch (Exception ex)
         {
-            Core.LogError( ex );
+            ModLogger.LogError( ex );
         }
     }
 
@@ -105,7 +105,7 @@ internal class RandomReverseMod
         }
         catch (Exception ex)
         {
-            Core.LogError(ex);
+            ModLogger.LogError(ex);
             return;
         }
     }
@@ -113,6 +113,6 @@ internal class RandomReverseMod
     static void ActivateReverse(SexEncounter sexEncounter)
     {
         sexEncounter.ReverseMode = !sexEncounter.ReverseMode;
-        Core.LogInfo("Reverse mod activated");
+        ModLogger.LogInfo("Reverse mod activated");
     }
 }

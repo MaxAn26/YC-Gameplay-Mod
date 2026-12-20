@@ -23,7 +23,7 @@ internal class DickStraponVisibilityMod
         }
         catch (Exception ex)
         {
-            Core.LogError(ex);
+            ModLogger.LogError(ex);
         }
     }
 
@@ -69,7 +69,7 @@ internal class DickStraponVisibilityMod
         }
         catch (Exception ex)
         {
-            Core.LogError(ex);
+            ModLogger.LogError(ex);
             return false;
         }
     }
@@ -108,7 +108,7 @@ internal class DickStraponVisibilityMod
         }
         catch (Exception ex)
         {
-            Core.LogError(ex);
+            ModLogger.LogError(ex);
         }
     }
 }

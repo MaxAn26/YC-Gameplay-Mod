@@ -2,6 +2,7 @@ using BaseMod.Core;
 using BaseMod.Core.Extensions;
 using BaseMod.Core.Utils;
 using Il2Cpp;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using MelonLoader;
 using UnityEngine;
 using YC.GameplayMod.Models;
@@ -81,11 +82,11 @@ public class CharacterBodyRandomizerMod
         }
         catch (Exception ex)
         {
-            Core.LogError(ex);
+            ModLogger.LogError(ex);
         }
     }
 
-    public static void Randomize(CombatEnemyManager combatEnemyManager, CharacterSex characterSex)
+    public static void Randomize(CharacterSex characterSex)
     {
         try
         {
@@ -94,7 +95,13 @@ public class CharacterBodyRandomizerMod
                 return;
             }
 
-            if (Character.adultSettingsDATA.EREnabled || characterSex.characterAttributes is null)
+            if (characterSex.characterAttributes is null || string.IsNullOrWhiteSpace(characterSex.characterName))
+            {
+                return;
+            }
+
+            CombatEnemyManager combatEnemyManager = Zessentials.Instance.battleManager.enemyManager;
+            if (combatEnemyManager is null)
             {
                 return;
             }
@@ -113,7 +120,7 @@ public class CharacterBodyRandomizerMod
                 Material eyes = UnityEngine.Object.Instantiate(wardrobe.SkinCharacter.sharedMaterials[2]);
                 Material beard = UnityEngine.Object.Instantiate(wardrobe.SkinCharacter.sharedMaterials[3]);
 
-                Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<Material> materials = wardrobe.SkinCharacter.materials;
+                Il2CppReferenceArray<Material> materials = wardrobe.SkinCharacter.materials;
                 materials[0] = skin;
                 materials[1] = face;
                 materials[2] = eyes;
@@ -124,33 +131,24 @@ public class CharacterBodyRandomizerMod
                 BodyProfile profile = GetBodyProfile(ethnicity.BodyProfileWeights);
                 CharacterBody body = CalculateBody(profile, characterSex.IsMale);
 
-                Core.LogDebug($"{characterSex.characterName}: Ethnicity: {ethnicity.Name}, Profile: {profile.Name}, {body}");
+                ModLogger.LogDebug($"{characterSex.characterName}: Ethnicity: {ethnicity.Name}, Profile: {profile.Name}, {body}");
 
                 #region Character skin
                 Color skinColor = ethnicity.SkinTones.Count > 0
                     ? ethnicity.SkinTones.RandomItem().ToUnityColor()
                     : RandomUtils.Item([.. combatEnemyManager.SkinTones]);
 
-                Core.LogDebug($"{wardrobe.characterSex.characterName}: skin color: {skinColor}");
+                ModLogger.LogDebug($"{wardrobe.characterSex.characterName}: skin color: {skinColor}");
 
                 wardrobe.SkinCharacter.sharedMaterials[0].SetColor("_Albedo_Tint", skinColor);
                 #endregion Character skin
 
                 #region Character hair
-                /*if (wardrobe.HairMeshes.Count > 0) {
-                    CheckHat(ref wardrobe);
+                CheckHat(ref wardrobe);
 
-                    var hairMesh = wardrobe.characterSex.IsMale
-                        ? RandomUtils.Int32( 0, 15 )
-                        : RandomUtils.Int32( 16, wardrobe.HairMeshes.Count - 1 );
-
-                    if (wardrobe.HairMeshFilter.mesh != wardrobe.HatHair)
-                        wardrobe.HairMeshFilter.mesh = wardrobe.HairMeshes[hairMesh];
-                }
-                Material hairMat = UnityEngine.Object.Instantiate(wardrobe.HairMat);
-                wardrobe.HairMeshRenderer.sharedMaterial = hairMat;
-                wardrobe.HairMeshRenderer.sharedMaterial.SetFloat("_AlphaClipThreshold", 0.0f);
-                wardrobe.HairMeshRenderer.sharedMaterial.SetFloat("_AnisotropyValue", RandomUtils.Float(0.5f, 0.95f));
+                int hairMesh = wardrobe.characterSex.IsMale
+                    ? RandomUtils.Int32(0, 20)
+                    : RandomUtils.Int32(16, WardrobeLibrary.Instance.HairSetALibrary.HairPrefabs.Count - 1);
 
                 Color hairColor = Color.black;
                 if (ethnicity.HairColors.Count > 0) {
@@ -163,11 +161,14 @@ public class CharacterBodyRandomizerMod
                     hairColor = combatEnemyManager.HairColors[hairId];
                 }
 
-                Core.LogInfo($"{wardrobe.characterSex.characterName}: hair color: {hairColor}");
+                ModLogger.LogInfo($"{wardrobe.characterSex.characterName}: hair color: {hairColor}");
 
-                wardrobe.HairMeshRenderer.sharedMaterial.SetColor("_Tip_Color", hairColor);
-                wardrobe.SkinCharacter.sharedMaterials[3].SetColor("_BaseColor", hairColor); */   // beard color
-                Color hairColor = Color.black;
+                HairSet hairSet = wardrobe.HairSetA;
+
+                WardrobeLibrary.Instance.ApplyHair(ref hairSet, WardrobeLibrary.Instance.HairSetALibrary, hairMesh,
+                    hairColor, 0.0f, true, wardrobe.gameObject, wardrobe.GetAllColliders());
+                
+                wardrobe.SkinCharacter.sharedMaterials[3].SetColor("_BaseColor", hairColor);  // beard color
                 #endregion Character hair
 
                 #region Character face
@@ -244,7 +245,7 @@ public class CharacterBodyRandomizerMod
                     eyesColor = combatEnemyManager.EyeColors[eyesId];
                 }
 
-                Core.LogDebug($"{wardrobe.characterSex.characterName}: eyes color: {eyesColor}");
+                ModLogger.LogDebug($"{wardrobe.characterSex.characterName}: eyes color: {eyesColor}");
 
                 wardrobe.SkinCharacter.sharedMaterials[2].SetColor("_IrisBaseColor", eyesColor);
                 wardrobe.SkinCharacter.sharedMaterials[2].SetColor("_IrisExtraColorAmount", eyesColor);
@@ -501,30 +502,32 @@ public class CharacterBodyRandomizerMod
             {
                 if (RandomUtils.Chance(ChanceForFuta.Value))
                 {
-                    Core.LogInfo($"{characterSex.characterName} will use a dick");
+                    ModLogger.LogInfo($"{characterSex.characterName} will use a dick");
 
                     wardrobe.SkinDick.sharedMesh = RandomUtils.Chance(ChanceForFullFuta.Value) ? wardrobe2.DickMesh : wardrobe2.DickHalfMesh;
                     Material material = UnityEngine.Object.Instantiate(wardrobe2.DickMatF);
                     Color color = wardrobe.SkinCharacter.material.GetColor("_Albedo_Tint");
                     wardrobe.SkinDick.sharedMaterial = material;
                     wardrobe.SkinDick.sharedMaterial.SetColor("_Albedo_Tint", color);
+                    characterSex.IsFuta = true;
                 }
                 else
                 {
-                    Core.LogInfo($"{characterSex.characterName} will use strapon");
+                    ModLogger.LogInfo($"{characterSex.characterName} will use strapon");
 
                     wardrobe.SkinDick.sharedMesh = wardrobe2.StrapMesh;
                     Material material = UnityEngine.Object.Instantiate(wardrobe2.StrapMat);
                     wardrobe.SkinDick.sharedMaterial = material;
                     Color color = wardrobe.enemyData.customizationDATA.TorsoIntColor;
                     wardrobe.SkinDick.sharedMaterial.SetColor("_Albedo_Tint", color);
+                    characterSex.IsFuta = false;
                 }
             }
             #endregion Character genetals
         }
         catch (Exception ex)
         {
-            Core.LogError( ex );
+            ModLogger.LogError( ex );
         }
     }
 
@@ -1331,7 +1334,7 @@ public class CharacterBodyRandomizerMod
             return;
         }
 
-        Core.LogInfo($"{characterSex.characterName}: SetFutaState: {(characterSex.wardrobe.SkinDick.sharedMesh != wardrobe2.StrapMesh ? "YES" : "No")}");
+        ModLogger.LogInfo($"{characterSex.characterName}: SetFutaState: {(characterSex.wardrobe.SkinDick.sharedMesh != wardrobe2.StrapMesh ? "YES" : "No")}");
 
         characterSex.IsFuta = characterSex.wardrobe.SkinDick.sharedMesh != wardrobe2.StrapMesh;
     }
@@ -1340,7 +1343,7 @@ public class CharacterBodyRandomizerMod
     {
         if (wardrobe.enemyData.customizationDATA.WearingHat)
         {
-            Core.LogInfo("Hat");
+            ModLogger.LogInfo("Hat");
             wardrobe.SetHairEnCreator(true);
             return;
         }
@@ -1351,14 +1354,14 @@ public class CharacterBodyRandomizerMod
         float extraBoobs = 0.0f;
         if (!isMale && RandomUtils.Chance(25))
         {
-            Core.LogInfo("Extra boobs");
+            ModLogger.LogInfo("Extra boobs");
             extraBoobs += 0.25f;
         }
 
         float extraBooty = 0f;
         if (!isMale && RandomUtils.Chance(25))
         {
-            Core.LogInfo("Extra booty");
+            ModLogger.LogInfo("Extra booty");
             extraBooty += 0.25f;
         }
 

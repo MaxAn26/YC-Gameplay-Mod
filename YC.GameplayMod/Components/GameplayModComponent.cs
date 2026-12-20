@@ -1,4 +1,6 @@
+using BaseMod.Core;
 using BaseMod.Core.Extensions;
+using BaseMod.Core.Interfaces;
 using BaseMod.Core.Utils;
 using Il2Cpp;
 using Il2CppInterop.Runtime.Attributes;
@@ -9,7 +11,7 @@ using YC.GameplayMod.Models;
 using YC.GameplayMod.Mods;
 
 namespace YC.GameplayMod.Components;
-public class GameplayModComponent : MonoBehaviour
+public class GameplayModComponent : MonoBehaviour, IInitializeComponent
 {
     private bool _componentInitialized = false;
     private bool _sexInteractionSet = false;
@@ -51,7 +53,7 @@ public class GameplayModComponent : MonoBehaviour
 
             if (gameObject.TryGetComponentWithCast(out CharacterSex characterSex))
             {
-                Core.LogInfo($"Register class for character {characterSex.characterName}");
+                ModLogger.LogInfo($"Register class for character {characterSex.characterName}");
                 Sex = characterSex;
 
                 LateInitialize();
@@ -64,7 +66,7 @@ public class GameplayModComponent : MonoBehaviour
         }
         catch (Exception e)
         {
-            Core.LogError(e);
+            ModLogger.LogError(e);
             Destroy(this);
         }
     }
@@ -111,7 +113,7 @@ public class GameplayModComponent : MonoBehaviour
                     _timer -= Time.deltaTime;
                 } else {
                     SexCount--;
-                    Core.Log.Msg($"{Sex.characterName}: reduce SexCount");
+                    ModLogger.Log.Msg($"{Sex.characterName}: reduce SexCount");
                     _timer = 30f;
                 }
             }
@@ -119,9 +121,6 @@ public class GameplayModComponent : MonoBehaviour
             _timer = 0f;
         }
     }*/
-
-    [HideFromIl2Cpp]
-    public static void RegisterClass(MonoBehaviour monoBehaviour) => monoBehaviour.gameObject.AddComponentWithAction<GameplayModComponent>(component => component.Initialize());
 
     private void LateInitialize()
     {
@@ -160,7 +159,7 @@ public class GameplayModComponent : MonoBehaviour
             }
         }
 
-        Core.LogInfo($"{Sex.characterName}: Role: {_characterRole}, PersonalityId: {PersonalityId}");
+        ModLogger.LogInfo($"{Sex.characterName}: Role: {_characterRole}, PersonalityId: {PersonalityId}");
 
         _componentInitialized = true;
     }
